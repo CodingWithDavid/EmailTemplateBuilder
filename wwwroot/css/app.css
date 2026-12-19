@@ -1,0 +1,168 @@
+:root {
+    --bg-canvas: #f6f6f4;
+    --bg-surface: #ffffff;
+    --bg-rail: #232022;
+    --bg-rail-header: #1b181a;
+    --ink-primary: #1f1d1e;
+    --ink-secondary: #5c5759;
+    --ink-muted: #767073;
+    --border-subtle: #e2dedb;
+    --border-input: #c5bfbc;
+    --accent: #8b2635;
+    --accent-hover: #701d2a;
+    --accent-tint: #faf1f2;
+    --accent-tint-hover: #f3e2e4;
+    --accent-border: #d8b4b9;
+    --focus-ring: #8b2635;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html, body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a, .btn-link {
+    color: var(--accent);
+}
+
+a:hover, .btn-link:hover {
+    color: var(--accent-hover);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.btn:focus-visible,
+.btn-link.nav-link:focus-visible,
+.form-control:focus-visible,
+.form-check-input:focus-visible {
+    box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--focus-ring);
+}
+
+.content {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+}
+
+.page-header {
+    max-inline-size: 46rem;
+    margin-block-end: 1.75rem;
+}
+
+.page-header h1 {
+    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    margin: 0 0 0.4rem 0;
+}
+
+.page-header p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    max-inline-size: 56ch;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid var(--ink-secondary);
+}
+
+.invalid {
+    outline: 1px solid #a61c1c;
+}
+
+.validation-message {
+    color: #a61c1c;
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: #fdf2f2;
+    color: var(--ink-primary);
+    border-top: 2px solid var(--accent);
+    bottom: 0;
+    box-shadow: 0 -2px 8px rgba(31, 29, 30, 0.08);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.55rem;
+}
+
+.blazor-error-boundary {
+    background: #8b2635;
+    padding: 1rem 1.25rem;
+    color: white;
+    border-radius: 6px;
+}
+
+.blazor-error-boundary::after {
+    content: "An error has occurred.";
+}
+
+.loading-progress {
+    position: absolute;
+    display: block;
+    width: 7rem;
+    height: 7rem;
+    inset: 22vh 0 auto 0;
+    margin: 0 auto;
+}
+
+.loading-progress circle {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 0.5rem;
+    transform-origin: 50% 50%;
+    transform: rotate(-90deg);
+}
+
+.loading-progress circle:last-child {
+    stroke: var(--accent);
+    stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+    transition: stroke-dasharray 0.05s ease-in-out;
+}
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    inset: calc(22vh + 2.85rem) 0 auto 0;
+}
+
+.loading-progress-text:after {
+    content: var(--blazor-load-percentage-text, "Loading");
+}
+
+code {
+    color: var(--accent);
+}

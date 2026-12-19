@@ -1,0 +1,182 @@
+.send-dialog {
+    inline-size: min(36rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 1px solid var(--border-subtle, #e2dedb);
+    border-radius: 12px;
+    background: var(--bg-surface, #ffffff);
+    color: var(--ink-primary, #1f1d1e);
+    box-shadow: 0 24px 60px rgba(31, 29, 30, 0.24);
+}
+
+.send-dialog::backdrop {
+    background: rgba(31, 29, 30, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1rem;
+    border-block-end: 1px solid var(--border-subtle, #e2dedb);
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.dialog-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary, #5c5759);
+}
+
+.close-btn {
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.7rem;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink-secondary, #5c5759);
+    background: transparent;
+    border: 1px solid var(--border-subtle, #e2dedb);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    color: var(--ink-primary, #1f1d1e);
+    background: #f6f6f4;
+}
+
+.dialog-body {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.recipient-field {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.recipient-field label {
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.recipient-field input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.6rem;
+    padding: 0.5rem 0.8rem;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--ink-primary, #1f1d1e);
+    background: #fcfcfb;
+    border: 1px solid var(--border-input, #c5bfbc);
+    border-radius: 6px;
+}
+
+.recipient-field input:focus {
+    background: #ffffff;
+    border-color: var(--accent, #8b2635);
+    box-shadow: 0 0 0 3px rgba(139, 38, 53, 0.12);
+    outline: none;
+}
+
+.payload-preview {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    background: #faf9f7;
+    border: 1px solid var(--border-subtle, #e2dedb);
+    border-radius: 8px;
+}
+
+.payload-row {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.payload-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted, #767073);
+}
+
+.payload-subject {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.payload-body {
+    margin: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-block-size: 15rem;
+    overflow-y: auto;
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    padding: 1rem 1.5rem 1.25rem;
+    border-block-start: 1px solid var(--border-subtle, #e2dedb);
+}
+
+.btn-secondary,
+.btn-send {
+    min-block-size: 2.65rem;
+    padding: 0.45rem 1rem;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-secondary {
+    color: var(--ink-primary, #1f1d1e);
+    background: #ffffff;
+    border: 1px solid var(--border-input, #c5bfbc);
+}
+
+.btn-secondary:hover {
+    background: #f6f6f4;
+}
+
+.btn-send {
+    color: #ffffff;
+    background: var(--accent, #8b2635);
+    border: 1px solid var(--accent, #8b2635);
+}
+
+.btn-send:hover:not(:disabled) {
+    background: var(--accent-hover, #701d2a);
+    border-color: var(--accent-hover, #701d2a);
+}
+
+.btn-send:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.close-btn:focus-visible,
+.recipient-field input:focus-visible,
+.btn-secondary:focus-visible,
+.btn-send:focus-visible {
+    outline: 2px solid var(--focus-ring, #8b2635);
+    outline-offset: 2px;
+}

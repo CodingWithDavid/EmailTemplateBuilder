@@ -1,0 +1,38 @@
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    background-color: var(--bg-canvas);
+}
+
+main {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.sidebar {
+    background-color: var(--bg-rail);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 641px) {
+    .page {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        width: 256px;
+        flex-shrink: 0;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        border-bottom: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    article {
+        padding-left: 3rem !important;
+        padding-right: 2.5rem !important;
+    }
+}

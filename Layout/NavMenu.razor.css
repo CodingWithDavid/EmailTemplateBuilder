@@ -1,0 +1,96 @@
+.navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.top-row {
+    min-height: 3.75rem;
+    background-color: var(--bg-rail-header);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-brand {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #f4f2f0;
+}
+
+.navbar-brand:hover {
+    color: #ffffff;
+}
+
+.bi {
+    display: inline-block;
+    position: relative;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 0.7rem;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+    opacity: 0.9;
+}
+
+.bi-envelope-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23f4f2f0' viewBox='0 0 16 16'%3E%3Cpath d='M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z'/%3E%3C/svg%3E");
+}
+
+.nav-item {
+    font-size: 0.9rem;
+    padding-bottom: 0.35rem;
+}
+
+.nav-item:first-of-type {
+    padding-top: 1.1rem;
+}
+
+.nav-item:last-of-type {
+    padding-bottom: 1rem;
+}
+
+.nav-item ::deep a {
+    position: relative;
+    color: #ccc7c5;
+    border-radius: 6px;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.85rem;
+    display: flex;
+    align-items: center;
+    line-height: 1.3;
+    font-weight: 500;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.nav-item ::deep .nav-link:focus-visible {
+    outline: 2px solid #f4f2f0;
+    outline-offset: -2px;
+    box-shadow: none;
+}
+
+.nav-item ::deep a.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.nav-item ::deep a:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    .collapse {
+        display: block;
+    }
+
+    .nav-scrollable {
+        height: calc(100vh - 3.75rem);
+        overflow-y: auto;
+    }
+}

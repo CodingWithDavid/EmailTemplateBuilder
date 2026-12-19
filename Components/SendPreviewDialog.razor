@@ -1,0 +1,134 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<dialog @ref="_dialog"
+        class="send-dialog"
+        aria-labelledby="send-dialog-title"
+        @onclose="HandleNativeCloseAsync">
+    <div class="dialog-header">
+        <div>
+            <h2 id="send-dialog-title">Review test email</h2>
+            <p class="dialog-subtitle">@TemplateName</p>
+        </div>
+        <button type="button" class="close-btn" @onclick="CloseAsync" aria-label="Close dialog">
+            Close
+        </button>
+    </div>
+
+    <div class="dialog-body">
+        <div class="recipient-field">
+            <label for="test-recipient">Test recipient</label>
+            <input id="test-recipient"
+                   type="email"
+                   @bind="_recipient"
+                   placeholder="name@example.com" />
+        </div>
+
+        <div class="payload-preview">
+            <div class="payload-row">
+                <span class="payload-label">Subject</span>
+                <p class="payload-subject">@RenderedSubject</p>
+            </div>
+            <div class="payload-row">
+                <span class="payload-label">Message</span>
+                <pre class="payload-body">@RenderedBody</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-footer">
+        <button type="button" class="btn-secondary" @onclick="CloseAsync">Cancel</button>
+        <button type="button"
+                class="btn-send"
+                disabled="@(_sending || string.IsNullOrWhiteSpace(_recipient))"
+                @onclick="SendTestAsync">
+            @(_sending ? "Sending test..." : "Send test email")
+        </button>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public string TemplateName { get; set; } = "";
+    [Parameter] public string RenderedSubject { get; set; } = "";
+    [Parameter] public string RenderedBody { get; set; } = "";
+    [Parameter] public EventCallback<string> OnTestSent { get; set; }
+
+    private ElementReference _dialog;
+    private IJSObjectReference? _module;
+    private bool _renderedOpen;
+    private bool _sending;
+    private string _recipient = "preview@example.com";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>(
+                    "import", "./Components/SendPreviewDialog.razor.js");
+            }
+            catch (JSException) { }
+            catch (JSDisconnectedException) { }
+        }
+
+        if (_module is null || IsOpen == _renderedOpen)
+        {
+            return;
+        }
+
+        _renderedOpen = IsOpen;
+        try
+        {
+            await _module.InvokeVoidAsync(IsOpen ? "openModal" : "closeModal", _dialog);
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task HandleNativeCloseAsync()
+    {
+        _renderedOpen = false;
+        if (IsOpen)
+        {
+            await IsOpenChanged.InvokeAsync(false);
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (IsOpen)
+        {
+            await IsOpenChanged.InvokeAsync(false);
+        }
+    }
+
+    private async Task SendTestAsync()
+    {
+        if (_sending || string.IsNullOrWhiteSpace(_recipient)) return;
+
+        _sending = true;
+        try
+        {
+            await Task.Delay(250);
+            var target = _recipient.Trim();
+            await IsOpenChanged.InvokeAsync(false);
+            await OnTestSent.InvokeAsync(target);
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null) return;
+        try { await _module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+}

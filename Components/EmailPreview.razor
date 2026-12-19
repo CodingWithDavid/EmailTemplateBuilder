@@ -1,0 +1,144 @@
+<section class="preview-panel" aria-labelledby="preview-heading">
+    <div class="preview-header">
+        <h2 id="preview-heading">Live preview</h2>
+        @if (_unknownTokens.Count > 0 || _missingRequired.Count > 0)
+        {
+            <span class="lint-pill lint-pill-warn">
+                @(_unknownTokens.Count + _missingRequired.Count) issue@((_unknownTokens.Count + _missingRequired.Count) == 1 ? "" : "s")
+            </span>
+        }
+        else
+        {
+            <span class="lint-pill lint-pill-ok">All tokens valid</span>
+        }
+    </div>
+
+    <output class="email-sheet" aria-label="Rendered email preview">
+        <div class="email-meta">
+            <span class="meta-label">Subject</span>
+            <div class="email-subject">
+                @if (string.IsNullOrWhiteSpace(Subject))
+                {
+                    <span class="empty-hint">No subject yet</span>
+                }
+                else
+                {
+                    @RenderSegments(_subjectSegments)
+                }
+            </div>
+        </div>
+
+        <div class="email-body">
+            @if (string.IsNullOrWhiteSpace(Body))
+            {
+                <span class="empty-hint">Type a message or insert a token to preview the rendered email.</span>
+            }
+            else
+            {
+                @RenderSegments(_bodySegments)
+            }
+        </div>
+    </output>
+
+    @if (_unknownTokens.Count > 0 || _missingRequired.Count > 0)
+    {
+        <div class="lint-callout" role="status">
+            @if (_unknownTokens.Count > 0)
+            {
+                <p>
+                    <strong>Unknown tokens:</strong>
+                    @string.Join(", ", _unknownTokens). Replace or remove these before sending.
+                </p>
+            }
+            @if (_missingRequired.Count > 0)
+            {
+                <p>
+                    <strong>Missing required:</strong>
+                    @string.Join(", ", _missingRequired).
+                </p>
+            }
+        </div>
+    }
+
+    <details class="sample-data" open>
+        <summary>Sample data</summary>
+        <div class="sample-grid">
+            @foreach (var token in Template.Tokens)
+            {
+                var inputId = $"sample-{Template.Id}-{token.Label.Replace(' ', '-').ToLowerInvariant()}";
+                var currentValue = SampleValues.TryGetValue(token.Text, out var v) ? v : "";
+                <div class="sample-field">
+                    <label for="@inputId">@token.Label</label>
+                    <input id="@inputId"
+                           type="text"
+                           value="@currentValue"
+                           @oninput="e => UpdateSampleAsync(token.Text, e.Value?.ToString() ?? string.Empty)" />
+                </div>
+            }
+        </div>
+    </details>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public EmailTemplateDefinition Template { get; set; } = default!;
+    [Parameter] public string Subject { get; set; } = "";
+    [Parameter] public string Body { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string> SampleValues { get; set; } = default!;
+    [Parameter] public EventCallback<(string Key, string Value)> OnSampleValueChanged { get; set; }
+
+    private IReadOnlyList<TemplateSegment> _subjectSegments = Array.Empty<TemplateSegment>();
+    private IReadOnlyList<TemplateSegment> _bodySegments = Array.Empty<TemplateSegment>();
+    private IReadOnlyList<string> _unknownTokens = Array.Empty<string>();
+    private IReadOnlyList<string> _missingRequired = Array.Empty<string>();
+
+    protected override void OnParametersSet()
+    {
+        var allowed = Template.Tokens
+            .Select(t => t.Text)
+            .ToHashSet(StringComparer.Ordinal);
+
+        _subjectSegments = TemplateTokenParser.Parse(Subject, allowed, SampleValues);
+        _bodySegments = TemplateTokenParser.Parse(Body, allowed, SampleValues);
+
+        _unknownTokens = TemplateTokenParser.FindUnknownTokens(Subject, allowed)
+            .Concat(TemplateTokenParser.FindUnknownTokens(Body, allowed))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        var combined = $"{Subject}\n{Body}";
+        _missingRequired = Template.RequiredTokens
+            .Where(token => !combined.Contains(token, StringComparison.Ordinal))
+            .ToList();
+    }
+
+    private Task UpdateSampleAsync(string tokenKey, string value) =>
+        OnSampleValueChanged.InvokeAsync((tokenKey, value));
+
+    private RenderFragment RenderSegments(IReadOnlyList<TemplateSegment> segments) => builder =>
+    {
+        var seq = 0;
+        foreach (var segment in segments)
+        {
+            switch (segment.Kind)
+            {
+                case TemplateSegmentKind.PlainText:
+                    builder.AddContent(seq++, segment.DisplayText);
+                    break;
+                case TemplateSegmentKind.ResolvedToken:
+                    builder.OpenElement(seq++, "mark");
+                    builder.AddAttribute(seq++, "class", "token-resolved");
+                    builder.AddAttribute(seq++, "title", $"Resolved from {segment.RawText}");
+                    builder.AddContent(seq++, segment.DisplayText);
+                    builder.CloseElement();
+                    break;
+                case TemplateSegmentKind.UnknownToken:
+                    builder.OpenElement(seq++, "mark");
+                    builder.AddAttribute(seq++, "class", "token-unknown");
+                    builder.AddAttribute(seq++, "title", "Unrecognized token");
+                    builder.AddContent(seq++, segment.DisplayText);
+                    builder.CloseElement();
+                    break;
+            }
+        }
+    };
+}

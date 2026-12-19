@@ -1,0 +1,198 @@
+@using System.Linq.Expressions
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="token-editor">
+    <div class="editor-label-row">
+        <label for="@_id">@Label</label>
+        <span class="char-count" aria-hidden="true">@Value.Length chars</span>
+    </div>
+
+    <textarea id="@_id"
+              @ref="_input"
+              @bind:get="Value"
+              @bind:set="UpdateAsync"
+              @bind:event="oninput"
+              rows="@Rows"
+              aria-invalid="@(_isInvalid ? "true" : null)"
+              aria-describedby="@DescribedBy">
+    </textarea>
+
+    <div class="tokens" aria-label="Insert template tokens into @Label">
+        @foreach (var token in Tokens)
+        {
+            <button type="button"
+                    disabled="@(_module is null || _inserting)"
+                    @onclick="() => InsertAsync(token)">
+                Insert @token.Label
+            </button>
+        }
+    </div>
+
+    <p role="status">@_status</p>
+</div>
+
+@code {
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    [Parameter] public string Label { get; set; } = "Message";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string>>? ValueExpression { get; set; }
+    [Parameter] public IReadOnlyList<Token> Tokens { get; set; } =
+        Array.Empty<Token>();
+    [Parameter] public int Rows { get; set; } = 6;
+    [Parameter] public string? DescribedBy { get; set; }
+
+    private readonly string _id = $"tokens-{Guid.NewGuid():N}";
+    private ElementReference _input;
+    private IJSObjectReference? _module;
+    private EditContext? _subscribedEditContext;
+    private FieldIdentifier _fieldIdentifier;
+    private bool _hasFieldIdentifier;
+    private bool _isInvalid;
+    private int? _pendingCaret;
+    private bool _inserting;
+    private string _status = "";
+
+    protected override void OnParametersSet()
+    {
+        if (EditContext is not null && ValueExpression is not null)
+        {
+            _fieldIdentifier = FieldIdentifier.Create(ValueExpression);
+            _hasFieldIdentifier = true;
+        }
+        else
+        {
+            _hasFieldIdentifier = false;
+        }
+
+        if (!ReferenceEquals(_subscribedEditContext, EditContext))
+        {
+            if (_subscribedEditContext is not null)
+            {
+                _subscribedEditContext.OnValidationStateChanged -= HandleValidationStateChanged;
+            }
+
+            _subscribedEditContext = EditContext;
+
+            if (_subscribedEditContext is not null)
+            {
+                _subscribedEditContext.OnValidationStateChanged += HandleValidationStateChanged;
+            }
+        }
+
+        UpdateValidationState();
+    }
+
+    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        UpdateValidationState();
+        StateHasChanged();
+    }
+
+    private void UpdateValidationState()
+    {
+        _isInvalid = _subscribedEditContext is not null &&
+                     _hasFieldIdentifier &&
+                     _subscribedEditContext.GetValidationMessages(_fieldIdentifier).Any();
+    }
+
+    private async Task UpdateAsync(string text)
+    {
+        await ValueChanged.InvokeAsync(text);
+        NotifyFieldChanged();
+    }
+
+    private async Task InsertAsync(Token token)
+    {
+        if (_module is null || _inserting) return;
+        _inserting = true;
+
+        try
+        {
+            int[] range;
+            try
+            {
+                range = await _module.InvokeAsync<int[]>(
+                    "getSelection", _input);
+            }
+            catch (JSException)
+            {
+                range = [Value.Length, Value.Length];
+            }
+            catch (JSDisconnectedException)
+            {
+                return;
+            }
+
+            var start = Math.Clamp(range[0], 0, Value.Length);
+            var end = Math.Clamp(range[1], start, Value.Length);
+
+            var updated = Value[..start] + token.Text + Value[end..];
+            await ValueChanged.InvokeAsync(updated);
+            NotifyFieldChanged();
+
+            _pendingCaret = start + token.Text.Length;
+            _status = $"Inserted {token.Label}.";
+        }
+        finally
+        {
+            _inserting = false;
+        }
+    }
+
+    private void NotifyFieldChanged()
+    {
+        if (_subscribedEditContext is not null && _hasFieldIdentifier)
+        {
+            _subscribedEditContext.NotifyFieldChanged(_fieldIdentifier);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>(
+                    "import", "./Components/TokenTextArea.razor.js");
+                StateHasChanged();
+            }
+            catch (JSException) { }
+            catch (JSDisconnectedException) { }
+        }
+
+        if (_module is not null && _pendingCaret is int caret)
+        {
+            _pendingCaret = null;
+            try
+            {
+                await _module.InvokeVoidAsync(
+                    "restoreCaret", _input, caret);
+            }
+            catch (JSException) { }
+            catch (JSDisconnectedException) { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_subscribedEditContext is not null)
+        {
+            _subscribedEditContext.OnValidationStateChanged -= HandleValidationStateChanged;
+        }
+
+        if (_module is null) return;
+        try { await _module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+    }
+
+    public sealed record Token(string Label, string Text);
+}

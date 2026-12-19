@@ -1,0 +1,126 @@
+.token-editor {
+    display: grid;
+    gap: 0.65rem;
+    color: var(--ink-primary, #1f1d1e);
+}
+
+.editor-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+label {
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--ink-primary, #1f1d1e);
+}
+
+.char-count {
+    font-size: 0.8rem;
+    color: var(--ink-muted, #767073);
+    font-variant-numeric: tabular-nums;
+}
+
+textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 10rem;
+    padding: 0.8rem 0.95rem;
+    resize: vertical;
+    font: inherit;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--ink-primary, #1f1d1e);
+    background: #fcfcfb;
+    border: 1px solid var(--border-input, #c5bfbc);
+    border-radius: 6px;
+    caret-color: var(--accent, #8b2635);
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+textarea[rows="2"] {
+    min-block-size: 4.1rem;
+}
+
+textarea:hover {
+    border-color: #9e9793;
+}
+
+textarea:focus {
+    background: #ffffff;
+    border-color: var(--accent, #8b2635);
+    box-shadow: 0 0 0 3px rgba(139, 38, 53, 0.12);
+}
+
+textarea[aria-invalid="true"] {
+    border-color: #9a3412;
+    background: #fffaf5;
+}
+
+textarea[aria-invalid="true"]:focus {
+    border-color: #9a3412;
+    box-shadow: 0 0 0 3px rgba(154, 52, 18, 0.14);
+}
+
+.tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+button {
+    min-block-size: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    font: inherit;
+    font-size: 0.855rem;
+    font-weight: 500;
+    color: var(--accent, #8b2635);
+    background: var(--accent-tint, #faf1f2);
+    border: 1px solid var(--accent-border, #d8b4b9);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
+}
+
+button:hover:not(:disabled) {
+    color: var(--accent-hover, #701d2a);
+    background: var(--accent-tint-hover, #f3e2e4);
+    border-color: var(--accent, #8b2635);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+    background: #ebd3d6;
+}
+
+textarea:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--focus-ring, #8b2635);
+    outline-offset: 2px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+p {
+    margin: 0;
+    min-block-size: 1.35em;
+    font-size: 0.84rem;
+    color: var(--ink-secondary, #5c5759);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    textarea,
+    button {
+        transition: none;
+    }
+
+    button:active:not(:disabled) {
+        transform: none;
+    }
+}

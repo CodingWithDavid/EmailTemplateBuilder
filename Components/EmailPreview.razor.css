@@ -1,0 +1,189 @@
+.preview-panel {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-subtle, #e2dedb);
+    border-radius: 10px;
+    box-shadow:
+        0 1px 2px rgba(31, 29, 30, 0.04),
+        0 8px 24px rgba(31, 29, 30, 0.03);
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary, #1f1d1e);
+}
+
+.lint-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.lint-pill-ok {
+    color: var(--ink-secondary, #5c5759);
+    background: #f0eeec;
+    border: 1px solid var(--border-subtle, #e2dedb);
+}
+
+.lint-pill-warn {
+    color: #9a3412;
+    background: #fff7ed;
+    border: 1px solid #f5c29b;
+}
+
+.email-sheet {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.15rem;
+    background: #faf9f7;
+    border: 1px solid var(--border-subtle, #e2dedb);
+    border-radius: 8px;
+}
+
+.email-meta {
+    display: grid;
+    gap: 0.25rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid var(--border-subtle, #e2dedb);
+}
+
+.meta-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted, #767073);
+}
+
+.email-subject {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-primary, #1f1d1e);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.email-body {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--ink-primary, #1f1d1e);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-block-size: 6rem;
+}
+
+.empty-hint {
+    color: var(--ink-muted, #767073);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.email-sheet ::deep mark.token-resolved {
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    color: var(--accent-hover, #701d2a);
+    background-color: var(--accent-tint, #faf1f2);
+    border-bottom: 1.5px solid var(--accent-border, #d8b4b9);
+}
+
+.email-sheet ::deep mark.token-unknown {
+    padding: 0.05em 0.35em;
+    border-radius: 4px;
+    color: #9a3412;
+    background-color: #ffedd5;
+    border-bottom: 2px dotted #c2410c;
+    font-weight: 600;
+}
+
+.lint-callout {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.8rem 0.95rem;
+    background: #fff7ed;
+    border: 1px solid #f5c29b;
+    border-left: 3px solid #9a3412;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: #7c2d12;
+}
+
+.lint-callout p {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.sample-data {
+    border-block-start: 1px solid var(--border-subtle, #e2dedb);
+    padding-block-start: 0.85rem;
+}
+
+.sample-data summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-primary, #1f1d1e);
+    user-select: none;
+    list-style-position: inside;
+}
+
+.sample-data summary:focus-visible {
+    outline: 2px solid var(--focus-ring, #8b2635);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.sample-grid {
+    display: grid;
+    gap: 0.7rem;
+    margin-block-start: 0.8rem;
+}
+
+.sample-field {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.sample-field label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-secondary, #5c5759);
+}
+
+.sample-field input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.35rem;
+    padding: 0.4rem 0.7rem;
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--ink-primary, #1f1d1e);
+    background: #fcfcfb;
+    border: 1px solid var(--border-input, #c5bfbc);
+    border-radius: 6px;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sample-field input:focus {
+    background: #ffffff;
+    border-color: var(--accent, #8b2635);
+    box-shadow: 0 0 0 3px rgba(139, 38, 53, 0.12);
+    outline: none;
+}
+
+.sample-field input:focus-visible {
+    outline: 2px solid var(--focus-ring, #8b2635);
+    outline-offset: 2px;
+}

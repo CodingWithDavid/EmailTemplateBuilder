@@ -1,0 +1,252 @@
+﻿@page "/"
+
+<PageTitle>Email Template Builder</PageTitle>
+
+<header class="page-header">
+    <h1>Email Template Builder</h1>
+    <p>Switch templates, insert merge tokens at the cursor, validate required placeholders, and inspect the live rendered output.</p>
+</header>
+
+<section class="template-switcher" aria-label="Email templates">
+    @foreach (var template in EmailTemplateCatalog.All)
+    {
+        var isSelected = template.Id == _activeState.Definition.Id;
+        var isModified = _states[template.Id].Draft.IsModified;
+        <button type="button"
+                class="template-tab @(isSelected ? "is-active" : null)"
+                aria-pressed="@(isSelected ? "true" : "false")"
+                @onclick="() => SelectTemplate(template.Id)">
+            <span class="tab-title">@template.Name</span>
+            @if (isModified)
+            {
+                <span class="dirty-dot" title="Unsaved changes" aria-label="Modified"></span>
+            }
+        </button>
+    }
+</section>
+
+<div class="builder-workspace">
+    <div class="editor-column">
+        <EditForm @key="_activeState.Definition.Id"
+                  EditContext="_activeState.EditContext"
+                  OnValidSubmit="OpenSendDialog"
+                  class="editor-card">
+            <DataAnnotationsValidator />
+
+            <div class="editor-toolbar">
+                <div class="template-summary">
+                    <h2>@_activeState.Definition.Name</h2>
+                    <p>@_activeState.Definition.Description</p>
+                </div>
+
+                <div class="history-actions" role="group" aria-label="Edit history">
+                    <button type="button"
+                            class="toolbar-btn"
+                            disabled="@(!_activeState.History.CanUndo)"
+                            @onclick="Undo">
+                        Undo
+                    </button>
+                    <button type="button"
+                            class="toolbar-btn"
+                            disabled="@(!_activeState.History.CanRedo)"
+                            @onclick="Redo">
+                        Redo
+                    </button>
+                    <button type="button"
+                            class="toolbar-btn toolbar-btn-quiet"
+                            disabled="@(!_activeState.Draft.IsModified)"
+                            @onclick="ResetTemplate">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-stack">
+                <div class="field-group">
+                    <TokenTextArea @key="@($"{_activeState.Definition.Id}-subject")"
+                                   Label="Subject line"
+                                   Rows="2"
+                                   Value="@_activeState.Draft.Subject"
+                                   ValueChanged="SetSubject"
+                                   ValueExpression="() => _activeState.Draft.Subject"
+                                   DescribedBy="subject-validation"
+                                   Tokens="@_activeState.Definition.Tokens" />
+                    <div id="subject-validation" class="field-validation">
+                        <ValidationMessage For="() => _activeState.Draft.Subject" />
+                    </div>
+                </div>
+
+                <div class="field-group field-group-divided">
+                    <TokenTextArea @key="@($"{_activeState.Definition.Id}-body")"
+                                   Label="Email message"
+                                   Rows="6"
+                                   Value="@_activeState.Draft.Body"
+                                   ValueChanged="SetBody"
+                                   ValueExpression="() => _activeState.Draft.Body"
+                                   DescribedBy="body-validation"
+                                   Tokens="@_activeState.Definition.Tokens" />
+                    <div id="body-validation" class="field-validation">
+                        <ValidationMessage For="() => _activeState.Draft.Body" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-footer">
+                <div class="editor-stats">
+                    <span>@ActiveTokenCount token@(ActiveTokenCount == 1 ? "" : "s") used</span>
+                    <span class="stat-sep" aria-hidden="true">/</span>
+                    <span>Required: @string.Join(", ", _activeState.Definition.RequiredTokens)</span>
+                </div>
+
+                <button type="submit" class="primary-action">
+                    Review &amp; test send
+                </button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_toastMessage))
+            {
+                <p class="send-confirmation" role="status">@_toastMessage</p>
+            }
+        </EditForm>
+    </div>
+
+    <div class="preview-column">
+        <EmailPreview Template="_activeState.Definition"
+                      Subject="@_activeState.Draft.Subject"
+                      Body="@_activeState.Draft.Body"
+                      SampleValues="_activeState.SampleValues"
+                      OnSampleValueChanged="HandleSampleValueChanged" />
+    </div>
+</div>
+
+<SendPreviewDialog @bind-IsOpen="_isSendDialogOpen"
+                   TemplateName="@_activeState.Definition.Name"
+                   RenderedSubject="@RenderedSubject"
+                   RenderedBody="@RenderedBody"
+                   OnTestSent="HandleTestSent" />
+
+@code {
+    private readonly Dictionary<string, TemplateWorkspaceState> _states = new(StringComparer.Ordinal);
+    private TemplateWorkspaceState _activeState = default!;
+    private bool _isSendDialogOpen;
+    private string _toastMessage = "";
+
+    protected override void OnInitialized()
+    {
+        foreach (var definition in EmailTemplateCatalog.All)
+        {
+            _states[definition.Id] = new TemplateWorkspaceState(definition);
+        }
+
+        _activeState = _states[EmailTemplateCatalog.All[0].Id];
+    }
+
+    private HashSet<string> ActiveAllowedTokens =>
+        _activeState.Definition.Tokens
+            .Select(t => t.Text)
+            .ToHashSet(StringComparer.Ordinal);
+
+    private int ActiveTokenCount =>
+        TemplateTokenParser.CountTokens(_activeState.Draft.Subject, ActiveAllowedTokens) +
+        TemplateTokenParser.CountTokens(_activeState.Draft.Body, ActiveAllowedTokens);
+
+    private string RenderedSubject =>
+        TemplateTokenParser.RenderPlainText(
+            _activeState.Draft.Subject,
+            ActiveAllowedTokens,
+            _activeState.SampleValues);
+
+    private string RenderedBody =>
+        TemplateTokenParser.RenderPlainText(
+            _activeState.Draft.Body,
+            ActiveAllowedTokens,
+            _activeState.SampleValues);
+
+    private void SelectTemplate(string templateId)
+    {
+        if (_activeState.Definition.Id == templateId) return;
+        _activeState = _states[templateId];
+        _toastMessage = "";
+    }
+
+    private void SetSubject(string value)
+    {
+        _activeState.Draft.Subject = value;
+        _activeState.History.Record(new TemplateSnapshot(_activeState.Draft.Subject, _activeState.Draft.Body));
+        _toastMessage = "";
+    }
+
+    private void SetBody(string value)
+    {
+        _activeState.Draft.Body = value;
+        _activeState.History.Record(new TemplateSnapshot(_activeState.Draft.Subject, _activeState.Draft.Body));
+        _toastMessage = "";
+    }
+
+    private async Task Undo()
+    {
+        var previous = _activeState.History.Undo();
+        if (previous is null) return;
+        await ApplySnapshotAsync(previous);
+    }
+
+    private async Task Redo()
+    {
+        var next = _activeState.History.Redo();
+        if (next is null) return;
+        await ApplySnapshotAsync(next);
+    }
+
+    private async Task ResetTemplate()
+    {
+        var initial = new TemplateSnapshot(
+            _activeState.Definition.DefaultSubject,
+            _activeState.Definition.DefaultBody);
+        _activeState.History.Record(initial);
+        await ApplySnapshotAsync(initial);
+        _toastMessage = $"Reset \"{_activeState.Definition.Name}\" to its default text.";
+    }
+
+    private async Task ApplySnapshotAsync(TemplateSnapshot snapshot)
+    {
+        _activeState.Draft.Subject = snapshot.Subject;
+        _activeState.Draft.Body = snapshot.Body;
+        _activeState.EditContext.NotifyFieldChanged(new FieldIdentifier(_activeState.Draft, nameof(EmailTemplateDraft.Subject)));
+        _activeState.EditContext.NotifyFieldChanged(new FieldIdentifier(_activeState.Draft, nameof(EmailTemplateDraft.Body)));
+        await _activeState.EditContext.ValidateAsync();
+    }
+
+    private void HandleSampleValueChanged((string Key, string Value) change)
+    {
+        _activeState.SampleValues[change.Key] = change.Value;
+    }
+
+    private void OpenSendDialog()
+    {
+        _toastMessage = "";
+        _isSendDialogOpen = true;
+    }
+
+    private void HandleTestSent(string recipient)
+    {
+        _toastMessage = $"Test email queued for {recipient}.";
+    }
+
+    private sealed class TemplateWorkspaceState
+    {
+        public TemplateWorkspaceState(EmailTemplateDefinition definition)
+        {
+            Definition = definition;
+            Draft = new EmailTemplateDraft(definition);
+            EditContext = new EditContext(Draft);
+            History = new TemplateHistory(new TemplateSnapshot(Draft.Subject, Draft.Body));
+            SampleValues = new Dictionary<string, string>(definition.DefaultSampleValues, StringComparer.Ordinal);
+        }
+
+        public EmailTemplateDefinition Definition { get; }
+        public EmailTemplateDraft Draft { get; }
+        public EditContext EditContext { get; }
+        public TemplateHistory History { get; }
+        public Dictionary<string, string> SampleValues { get; }
+    }
+}
